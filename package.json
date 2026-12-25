@@ -1,0 +1,26 @@
+{
+  "name": "fcrit-campus",
+  "version": "1.0.0",
+  "description": "A 3D map and AR walking guide for the FCRIT campus in Vashi, Navi Mumbai",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "postinstall": "npm --prefix ar-app ci --no-audit --no-fund && npm run campus",
+    "campus": "node campus3d/build.mjs",
+    "map": "node ar-app/tools/build-data.mjs",
+    "start": "npm --prefix ar-app start",
+    "web": "npm --prefix ar-app run web",
+    "test": "node ar-app/tools/test.mjs",
+    "build": "npm run campus && cd ar-app && npx expo export --platform web"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

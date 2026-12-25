@@ -1,0 +1,28 @@
+import { memo, useEffect, useState } from 'react';
+import { BackHandler, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import Svg, { Circle, ClipPath, Defs, G, Path, Polyline, RadialGradient, Stop } from 'react-native-svg';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import campus from './campus.js';
+import { places } from './nav.js';
+import { C, F, fill, IconButton, T as Say } from './ui.js';
+const d = (p, z) => `M${p.map(q => q.join(' ')).join('L')}${z ? 'Z' : ''}`, walls = campus.buildings.map(b => d(b.p, 1)).join(''), roads = campus.roads.map(r => d(r.p)).join(''), deg = 180 / Math.PI, UP = ['canteen', 'ground']; // labels above the dot
+// The round map is dark, like a car display; the full map is light, like the rest of the app
+const DARK = { back: '#101A33', water: '#1B2F63', road: '#1E2A49', wall: 'none', edge: '#4B587A' }, LIGHT = { back: '#EFF1EA', water: '#BFDCEB', road: '#FFFFFF', wall: '#D9DAD3', edge: '#A9ADA6' };
+const Base = memo(({ c }) => <G><Path d={d(campus.lake, 1)} fill={c.water} /><Path d={roads} stroke={c.road} strokeWidth={7} fill="none" strokeLinejoin="round" strokeLinecap="round" /><Path d={walls} fill={c.wall} stroke={c.edge} strokeWidth={0.9} strokeLinejoin="round" /></G>);
+const line = p => p.map(q => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(' ');
+export function RoundMap({ size, bus, onPress }) { // turns with you, so up is always ahead
+  const [{ x, z, face, rest }, set] = useState(bus.at); useEffect(() => { bus.map = set; return () => { bus.map = null; }; }, []);
+  const k = size / 62, c = size / 2, y = size * 0.55;
+  return <Pressable accessibilityRole="button" accessibilityLabel="Open the full map" onPress={onPress} style={{ width: size, height: size, borderRadius: c, overflow: 'hidden', backgroundColor: DARK.back }}><Svg width={size} height={size}>
+    <Defs><ClipPath id="disc"><Circle cx={c} cy={c} r={c} /></ClipPath><RadialGradient id="cone" cx={c} cy={y} r={size * 0.2} gradientUnits="userSpaceOnUse"><Stop offset="0" stopColor="#3aa7ff" stopOpacity="0.9" /><Stop offset="1" stopColor="#3aa7ff" stopOpacity="0" /></RadialGradient></Defs>
+    <G clipPath="url(#disc)"><G transform={`translate(${c} ${y}) scale(${k}) rotate(${(-face * deg).toFixed(1)}) translate(${(-x).toFixed(2)} ${(-z).toFixed(2)})`}><Base c={DARK} />{rest.length > 1 ? <Polyline points={line(rest)} stroke="#2B8CF0" strokeWidth={2.6} fill="none" strokeLinejoin="round" strokeLinecap="round" /> : null}</G>
+      <Path d={`M${c} ${y}L${c - size * 0.13} ${y - size * 0.17}A${size * 0.2} ${size * 0.2} 0 0 1 ${c + size * 0.13} ${y - size * 0.17}Z`} fill="url(#cone)" /><Circle cx={c} cy={y} r={size * 0.052} fill="#2B8CF0" stroke="#fff" strokeWidth={size * 0.014} /></G></Svg></Pressable>;
+}
+export function FullMap({ demo, x, z, face, rest, goal, onPin, onClose }) {
+  useEffect(() => { const h = BackHandler.addEventListener('hardwareBackPress', () => { onClose(); return true; }); return () => h.remove(); }, []);
+  const { width, height } = useWindowDimensions(), i = useSafeAreaInsets(), [room, setRoom] = useState(height - 104), k = Math.min(width / 224, room / 292), ox = width / 2 - 16 * k, oy = room / 2 - 34 * k, at = (a, b) => [a * k + ox, b * k + oy];
+  return <View style={[s.full, { paddingTop: i.top }]}><View style={s.head}><View style={{ flex: 1 }}><Say v="title" accessibilityRole="header">Campus map</Say><Say v="note" style={{ marginTop: 2 }}>{demo ? 'Demo walk in progress.' : 'Path in the wrong spot? Tap the place you are standing at.'}</Say></View><IconButton name="close" label="Close the map" onPress={onClose} /></View>
+    <View style={s.ground} onLayout={e => setRoom(e.nativeEvent.layout.height)}><Svg width={width} height={room} style={{ position: 'absolute' }}><G transform={`translate(${ox} ${oy}) scale(${k})`}><Base c={LIGHT} />{rest.length > 1 ? <Polyline points={line(rest)} stroke={C.route} strokeWidth={3.4} fill="none" strokeLinejoin="round" strokeLinecap="round" /> : null}<G transform={`translate(${x} ${z}) rotate(${face * deg})`}><Path d="M0 -8L6 7L0 3.500L-6 7Z" fill={C.route} stroke="#fff" strokeWidth={1.6} strokeLinejoin="round" /></G></G></Svg>
+      {places.map(p => { const [a, b] = at(p.x, p.z), on = goal && p.id === goal.id, up = UP.includes(p.id); return <Pressable key={p.id} disabled={demo} accessibilityRole="button" accessibilityLabel={`I am at ${p.n}`} hitSlop={10} onPress={() => onPin(p)} style={[s.pin, { left: a - 48 }, up ? { bottom: room - b - 6, flexDirection: 'column-reverse' } : { top: b - 6 }]}><View style={[s.dot, on && { backgroundColor: C.navy, width: 16, height: 16, borderRadius: 8 }]} /><Say style={[s.lab, on && { fontFamily: F.bold }]}>{p.n}</Say></Pressable>; })}<Say v="note" style={[s.credit, { bottom: i.bottom + 8 }]}>© OpenStreetMap</Say></View></View>;
+}
+const s = StyleSheet.create({ full: { ...fill, backgroundColor: C.white }, head: { flexDirection: 'row', alignItems: 'flex-start', paddingLeft: 20, paddingRight: 8, paddingTop: 12, paddingBottom: 16 }, ground: { flex: 1, overflow: 'hidden', backgroundColor: LIGHT.back }, credit: { position: 'absolute', left: 12, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, fontSize: 12, lineHeight: 16, backgroundColor: 'rgba(255,255,255,0.85)' }, pin: { position: 'absolute', width: 96, alignItems: 'center' }, dot: { width: 12, height: 12, borderRadius: 6, backgroundColor: C.slate, borderWidth: 2, borderColor: '#fff' }, lab: { fontFamily: F.medium, fontSize: 12, lineHeight: 14, color: C.navy, textAlign: 'center', textShadowColor: '#fff', textShadowRadius: 4 } });

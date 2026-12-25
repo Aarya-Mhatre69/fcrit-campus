@@ -1,0 +1,16 @@
+name: Campus photo or correction
+description: Something on the map does not match the real campus
+title: "[Campus] "
+labels: ["on campus"]
+body:
+  - type: input
+    id: place
+    attributes: { label: "Which place?", placeholder: Main Gate }
+    validations: { required: true }
+  - type: textarea
+    id: wrong
+    attributes: { label: "What is different in real life?" }
+    validations: { required: true }
+  - type: textarea
+    id: photo
+    attributes: { label: Photos, description: "Drag them in here. Please avoid faces and number plates." }

@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "FCRIT Campus",
+    "slug": "fcrit-campus",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#DFEAF1",
+    "ios": {
+      "bundleIdentifier": "app.fcritcampus.ar",
+      "infoPlist": { "NSMotionUsageDescription": "Turns the path on screen as you turn your phone." }
+    },
+    "android": {
+      "package": "app.fcritcampus.ar",
+      "adaptiveIcon": { "backgroundColor": "#A73121", "foregroundImage": "./assets/android-icon-foreground.png" }
+    },
+    "web": { "favicon": "./assets/favicon.png" },
+    "plugins": [
+      "expo-font",
+      ["expo-camera", { "cameraPermission": "Shows the path on top of what your camera sees.", "recordAudioAndroid": false, "microphonePermission": false }],
+      ["expo-location", { "locationWhenInUsePermission": "Finds where you are on campus to guide you." }],
+      ["expo-sensors", { "motionPermission": "Turns the path on screen as you turn your phone." }]
+    ]
+  }
+}

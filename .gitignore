@@ -1,0 +1,11 @@
+node_modules/
+.expo/
+dist/
+.vercel/
+.env*
+*.log
+*.pem
+.DS_Store
+__pycache__/
+# built by: npm run campus
+ar-app/assets/campus3d.js

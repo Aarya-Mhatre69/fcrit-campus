@@ -1,0 +1,16 @@
+name: Bug
+description: Something in the app went wrong
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: "What happened, and what did you expect?" }
+    validations: { required: true }
+  - type: input
+    id: device
+    attributes: { label: "Phone or computer, and browser", placeholder: "Android phone, Chrome" }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: Steps to see it again }

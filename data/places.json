@@ -1,0 +1,14 @@
+[
+  {"id": "main", "n": "Main Building", "x": 46.4, "z": 79.9, "r": 9},
+  {"id": "canteen", "n": "Canteen", "x": 96, "z": 82.8, "r": 9},
+  {"id": "alley", "n": "Shortcut Alley", "x": 32.6, "z": 34.7, "r": 8},
+  {"id": "lawn", "n": "Great Lawn", "x": -13, "z": 48, "r": 14},
+  {"id": "lake", "n": "Lakeside", "x": -73.6, "z": 14, "r": 10},
+  {"id": "ground", "n": "School Ground", "x": 60, "z": -27, "r": 16},
+  {"id": "canteen-block", "n": "Canteen Block", "x": 13.4, "z": 6, "r": 9},
+  {"id": "iti", "n": "ITI Building", "x": 16.2, "z": -47, "r": 9},
+  {"id": "workshop", "n": "Wood Workshop", "x": 15.2, "z": -22, "r": 9},
+  {"id": "bal-bhavan", "n": "Bal Bhavan", "x": -41, "z": 71, "r": 9},
+  {"id": "church", "n": "Sacred Heart Church", "x": -49, "z": 92.5, "r": 10},
+  {"id": "gate", "n": "Main Gate", "x": 102, "z": 91.4, "r": 9}
+]
